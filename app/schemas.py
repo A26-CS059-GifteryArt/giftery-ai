@@ -10,6 +10,17 @@ class ColorOption(BaseModel):
     hex: str
 
 
+class TemplateOption(BaseModel):
+    id: str
+    title: str
+    tone: Optional[str] = None
+    tags: List[str] = Field(default_factory=list)
+    baseColorHex: Optional[str] = None
+    capColors: List[str] = Field(default_factory=list)
+    casingStyle: Optional[str] = None
+    size: Optional[str] = None
+
+
 DEFAULT_COLORS = [
     ColorOption(code="PUTIH", name="Putih", hex="#FFFFFF"),
     ColorOption(code="HITAM", name="Hitam", hex="#000000"),
@@ -31,6 +42,7 @@ class Constraints(BaseModel):
     casingStyles: List[str] = Field(default_factory=lambda: ["Smooth", "Bubbly"])
     sizes: List[str] = Field(default_factory=lambda: ["Kecil", "Sedang", "Besar"])
     colors: List[ColorOption] = Field(default_factory=lambda: list(DEFAULT_COLORS))
+    templates: List[TemplateOption] = Field(default_factory=list)
 
     @field_validator("colors")
     @classmethod

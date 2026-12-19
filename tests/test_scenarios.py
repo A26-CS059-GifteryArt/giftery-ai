@@ -163,3 +163,63 @@ def test_health(client):
 
 def test_prompt_kosong_ditolak(client):
     assert client.post("/keycap/draft", json={"prompt": "   "}).status_code == 422
+
+
+# --- Dynamic constraints.templates & Show & Ask ---
+SAMPLE_TEMPLATES = [
+    {"id": "hi-biru", "title": "HI biru", "tone": "blue", "tags": ["simpel", "biru", "cowok"]},
+    {"id": "you-pastel", "title": "YOU pastel", "tone": "lavender", "tags": ["pastel", "lucu", "cewek"]},
+    {"id": "nana-mint", "title": "NANA mint", "tone": "mint", "tags": ["mint", "segar", "lembut"]},
+    {"id": "love-peach", "title": "LOVE peach", "tone": "peach", "tags": ["peach", "manis", "kado"]},
+]
+
+
+def test_rekomendasi_dengan_templates(client):
+    result = ask(
+        client,
+        "berikan saya rekomendasi desain untuk chat ?",
+        constraints={"templates": SAMPLE_TEMPLATES},
+    )
+    assert result["intent"] == "ASK_RECOMMENDATION"
+    assert result["draft"] is None
+    assert "HI biru" in result["summary"]
+    assert "YOU pastel" in result["summary"]
+
+
+def test_prompt_minimal_nama_dengan_templates_tidak_mengarang_warna(client):
+    result = ask(
+        client,
+        "buatkan desain untuk kata raka",
+        constraints={"templates": SAMPLE_TEMPLATES},
+    )
+    assert result["intent"] == "CREATE_KEYCAP_DESIGN"
+    draft = result["draft"]
+    assert draft["text"] == "RAKA"
+    assert "size" not in draft and "baseColorHex" not in draft and "fontName" not in draft
+    for letter in draft.get("letters", []):
+        assert "bodyColorHex" not in letter and "textColorHex" not in letter and "casingStyle" not in letter
+    assert "Inspirasi template" in result["summary"]
+    assert "HI biru" in result["summary"]
+    assert {"size", "baseColorHex", "letters.bodyColorHex", "letters.casingStyle"} <= set(fields(result))
+
+
+def test_pencocokan_vibe_pastel_memprioritaskan_template_pastel(client):
+    result = ask(
+        client,
+        "rekomendasi desain tema pastel dong",
+        constraints={"templates": SAMPLE_TEMPLATES},
+    )
+    assert result["intent"] == "ASK_RECOMMENDATION"
+    assert result["draft"] is None
+    idx_pastel = result["summary"].index("YOU pastel")
+    idx_biru = result["summary"].index("HI biru")
+    assert idx_pastel < idx_biru
+
+
+def test_tanpa_templates_tetap_kompatibel(client):
+    result = ask(client, "buatkan desain untuk kata raka")
+    assert result["intent"] == "CREATE_KEYCAP_DESIGN"
+    draft = result["draft"]
+    assert draft["text"] == "RAKA"
+    assert "size" not in draft and "baseColorHex" not in draft and "fontName" not in draft
+    assert "Inspirasi template" not in result["summary"]

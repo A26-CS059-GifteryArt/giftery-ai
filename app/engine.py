@@ -10,7 +10,7 @@ from dataclasses import dataclass, field
 from typing import Dict, List, Optional, Tuple
 
 from .config import MODEL_NAME
-from .schemas import Clarification, Constraints, Draft, DraftLetter, DraftRequest, DraftResponse
+from .schemas import Clarification, Constraints, Draft, DraftLetter, DraftRequest, DraftResponse, TemplateOption
 from .validator import sanitize
 
 OUT_OF_SCOPE_SUMMARY = (
@@ -54,6 +54,9 @@ _SIZE_WORDS = {"kecil": "Kecil", "small": "Kecil", "sedang": "Sedang", "medium":
 _CLAUSE_SPLIT = re.compile(r"[,;\n]+|\.(?:\s|$)")
 _OOS_RE = re.compile(r"\b(clicker|fidget|keychain|gantungan)\b")
 _KEYCAP_RE = re.compile(r"\bkey ?cap\b|\bpuzzle\b")
+_REC_RE = re.compile(
+    r"\b(rekomendasi|rekomendasiin|saran|ide|bagusnya|cocok|bingung|terserah|pilihin|inspirasi)\b"
+)
 
 
 @dataclass
@@ -146,11 +149,26 @@ def _parse(prompt: str, constraints: Constraints) -> Parsed:
 def _is_out_of_scope(prompt: str, parsed: Parsed, has_previous: bool) -> bool:
     lower = prompt.lower()
     mentions_keycap = bool(_KEYCAP_RE.search(lower))
+    is_recommendation = bool(_REC_RE.search(lower))
     if _OOS_RE.search(lower) and not mentions_keycap:
         return True
     found_nothing = not any([parsed.text, parsed.text_too_long, parsed.font, parsed.size, parsed.casing,
                              parsed.base, parsed.body, parsed.text_color, parsed.groups])
-    return found_nothing and not mentions_keycap and not has_previous
+    return found_nothing and not mentions_keycap and not is_recommendation and not has_previous
+
+
+def _recommend_templates(prompt: str, templates: List[TemplateOption], limit: int = 3) -> List[TemplateOption]:
+    if not templates:
+        return []
+    prompt_tokens = set(re.findall(r"[a-z0-9]+", prompt.lower()))
+    scored: List[Tuple[int, int, TemplateOption]] = []
+    for idx, tpl in enumerate(templates):
+        meta_parts = [tpl.title, tpl.tone or "", *tpl.tags]
+        meta_tokens = set(re.findall(r"[a-z0-9]+", " ".join(meta_parts).lower()))
+        overlap = len(prompt_tokens & meta_tokens)
+        scored.append((overlap, -idx, tpl))
+    scored.sort(reverse=True)
+    return [item[2] for item in scored[:limit]]
 
 
 def _uniform(letters: List[DraftLetter], key: str) -> Optional[str]:
@@ -313,8 +331,17 @@ def build_draft(request: DraftRequest) -> DraftResponse:
     known = sum([bool(draft and draft.text), bool(draft and draft.fontName), bool(draft and draft.size),
                  bool(draft and draft.baseColorHex), body_known, text_color_known, casing_known])
     has_previous = bool(previous and (previous.text or previous.fontName or previous.size or previous.baseColorHex))
+    is_recommendation = not has_previous and bool(_REC_RE.search(request.prompt.lower()))
+    intent = "UPDATE_KEYCAP_DRAFT" if has_previous else ("ASK_RECOMMENDATION" if is_recommendation else "CREATE_KEYCAP_DESIGN")
+
+    if constraints.templates and (intent == "ASK_RECOMMENDATION" or (not body_known and not text_color_known and not has_previous)):
+        suggested = _recommend_templates(request.prompt, constraints.templates, limit=3)
+        if suggested:
+            names = ", ".join(f'"{tpl.title}"' for tpl in suggested)
+            summary += f" Inspirasi template yang bisa dipilih: {names}."
+
     return DraftResponse(
-        intent="UPDATE_KEYCAP_DRAFT" if has_previous else "CREATE_KEYCAP_DESIGN",
+        intent=intent,
         modelName=MODEL_NAME,
         confidence=round(0.2 + 0.7 * known / 7, 2),
         summary=summary,
