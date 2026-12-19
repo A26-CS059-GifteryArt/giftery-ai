@@ -149,6 +149,7 @@ def test_bearer_token_wajib_bila_dikonfigurasi(monkeypatch):
     from app.main import app
 
     monkeypatch.setenv("AI_KEYCAP_API_KEY", "rahasia-uji")
+    monkeypatch.setenv("AI_MODEL_PROVIDER", "rules")
     client = TestClient(app)
     body = {"prompt": "keycap nama ADAM"}
     assert client.post("/keycap/draft", json=body).status_code == 401

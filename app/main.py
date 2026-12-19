@@ -4,11 +4,11 @@ from typing import Optional
 
 from fastapi import Depends, FastAPI, Header, HTTPException
 
-from .config import MODEL_NAME, get_settings
-from .engine import build_draft
+from . import engine, llm_engine, tfidf_engine
+from .config import get_active_model_name, get_settings
 from .schemas import DraftRequest, DraftResponse
 
-app = FastAPI(title="Giftery AI - Puzzle Keycap", version="0.1.0")
+app = FastAPI(title="Giftery AI - Puzzle Keycap", version="0.2.0")
 
 
 def require_api_key(authorization: Optional[str] = Header(default=None)) -> None:
@@ -23,9 +23,14 @@ def require_api_key(authorization: Optional[str] = Header(default=None)) -> None
 
 @app.get("/health")
 def health() -> dict:
-    return {"status": "ok", "model": MODEL_NAME}
+    return {"status": "ok", "model": get_active_model_name()}
 
 
 @app.post("/keycap/draft", response_model=DraftResponse, dependencies=[Depends(require_api_key)])
 def keycap_draft(request: DraftRequest) -> DraftResponse:
-    return build_draft(request)
+    provider = get_settings().provider
+    if provider == "groq_llm":
+        return llm_engine.build_draft(request, fallback=True)
+    if provider == "tfidf_hybrid":
+        return tfidf_engine.build_draft(request)
+    return engine.build_draft(request)
