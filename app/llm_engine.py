@@ -184,7 +184,7 @@ def _parse_draft(raw_draft: Optional[Dict[str, Any]], constraints: Constraints) 
     return sanitized
 
 
-def _call_groq(request: DraftRequest, api_key: str, model: str, timeout_s: float = 7.0) -> Dict[str, Any]:
+def _call_groq(request: DraftRequest, api_key: str, model: str, timeout_s: float = 5.5) -> Dict[str, Any]:
     system_prompt = _build_system_prompt(request.constraints)
     prev_payload = request.previousDraft.model_dump(exclude_none=True) if request.previousDraft else None
     user_message = json.dumps(
