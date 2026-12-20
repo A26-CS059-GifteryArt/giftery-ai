@@ -12,6 +12,7 @@ Dokumen ini berisi spesifikasi teknis, pembagian deliverable, kontrak REST API, 
 - [4. Panduan Pemodelan & Evaluasi](#4-panduan-pemodelan--evaluasi)
 - [5. Skenario Uji Wajib (Checklist Integrasi)](#5-skenario-uji-wajib-checklist-integrasi)
 - [6. Alur Koordinasi & Hand-off Lintas Tim](#6-alur-koordinasi--hand-off-lintas-tim)
+- [7. Panduan Uji Coba End-to-End untuk Tim AI](#7-panduan-uji-coba-end-to-end-untuk-tim-ai)
 
 ---
 
@@ -29,9 +30,9 @@ Dokumen ini berisi spesifikasi teknis, pembagian deliverable, kontrak REST API, 
 
 | Komponen | Status Saat Ini | Lokasi Kode |
 | :--- | :--- | :--- |
-| **Frontend Drawer & Apply Draft** | Sudah siap memanggil `POST /api/v1/ai/keycap-draft`, mengirim `previousDraft`, menampilkan `summary` & `clarifications[]`, menerapkan `draft` ke editor 3D, dan memiliki fallback ke mode manual. | [`frontend/components/fidget/keycap-assistant.tsx`](./frontend/components/fidget/keycap-assistant.tsx), [`frontend/components/puzzle-maker.tsx`](./frontend/components/puzzle-maker.tsx) |
-| **Schema & Log Database** | Model `AiDraftLog` dan relasi `aiDraftLogId` pada `Design` (termasuk pengecekan `usedFallback`) sudah tersedia di Prisma PostgreSQL. | [`backend/prisma/schema.prisma`](./backend/prisma/schema.prisma) |
-| **Proxy Endpoint Backend** | Menunggu endpoint REST API layanan AI siap agar route `POST /api/v1/ai/keycap-draft` dihubungkan ke `AI_KEYCAP_API_URL`. | [`backend/API_CONTRACT.md`](./backend/API_CONTRACT.md) |
+| **Frontend Drawer & Apply Draft** | Sudah siap memanggil `POST /api/v1/ai/keycap-draft`, mengirim `previousDraft` dan `templates[]` (`constraints.templates[]`) dengan hex warna yang sinkron katalog aktif, menampilkan `summary` & `clarifications[]`, menerapkan `draft` ke editor 3D, dan memiliki fallback ke mode manual. | [`frontend/components/fidget/keycap-assistant.tsx`](../frontend/components/fidget/keycap-assistant.tsx), [`frontend/lib/design-templates.mjs`](../frontend/lib/design-templates.mjs), [`frontend/components/puzzle-maker.tsx`](../frontend/components/puzzle-maker.tsx) |
+| **Schema & Log Database** | Model `AiDraftLog` dan relasi `aiDraftLogId` pada `Design` (termasuk pengecekan `usedFallback`) sudah tersedia di Prisma PostgreSQL. | [`backend/prisma/schema.prisma`](../backend/prisma/schema.prisma) |
+| **Proxy Endpoint Backend** | Sudah terpasang di `POST /api/v1/ai/keycap-draft` (meneruskan `prompt`, `previousDraft`, `colors` aktif dari DB, dan `constraints.templates[]` ke `AI_KEYCAP_API_URL/keycap/draft` dengan timeout `AI_REQUEST_TIMEOUT_MS`, logging `AiDraftLog`, dan fallback manual otomatis). | [`backend/src/services/ai-keycap.service.ts`](../backend/src/services/ai-keycap.service.ts), [`backend/src/routes/public.routes.ts`](../backend/src/routes/public.routes.ts) |
 
 ---
 
@@ -100,10 +101,24 @@ Backend mengirimkan teks prompt pelanggan, konteks draf sebelumnya (`previousDra
       { "code": "HIJAU", "name": "Hijau", "hex": "#34A853" },
       { "code": "UNGU", "name": "Ungu", "hex": "#8B5CF6" },
       { "code": "ABU_ABU", "name": "Abu-abu", "hex": "#A6A9AA" }
+    ],
+    "templates": [
+      {
+        "id": "you-pastel",
+        "title": "YOU pastel",
+        "tone": "lavender",
+        "tags": ["lavender", "you", "pastel"],
+        "baseColorHex": "#FFFFFF",
+        "capColors": ["#FCC7D5", "#8B5CF6", "#2458E9"],
+        "casingStyle": "Smooth",
+        "size": "Kecil"
+      }
     ]
   }
 }
 ```
+
+> `constraints.templates[]` bersifat opsional (*Dynamic Context Injection*) dan dikirim otomatis oleh Frontend melalui proxy Backend agar AI dapat merekomendasikan template yang selalu sinkron tanpa pelatihan ulang.
 
 #### Response Body `200 OK` (JSON)
 
@@ -150,6 +165,7 @@ Struktur response harus kompatibel langsung dengan `KeycapDraftResult` di [`fron
 | `draft.letters` | Array sepanjang `draft.text.length`; indeks ke-`i` wajib memiliki `character === draft.text[i]`. Tiap item dapat memuat `textColorHex` (`#RRGGBB`), `bodyColorHex` (`#RRGGBB`), dan `casingStyle` (**harus persis** `"Smooth"` atau `"Bubbly"`). |
 | `clarifications` | Array `{ field, question }`; boleh `[]` jika semua detail utama lengkap. Tetap kembalikan field `draft` yang sudah diketahui meski ada `clarifications` agar pelanggan bisa menekan **"Terapkan ke Editor"** lalu melengkapi sisanya. |
 | **Multi-turn (`previousDraft`)** | Jika `previousDraft` tidak `null` dan prompt berisi revisi (mis. *"ganti warna dasar jadi hitam"*), gabungkan perubahan dengan `previousDraft` tanpa menghapus field lama yang tidak diubah. |
+| **Dynamic Context (`constraints.templates[]`)** | Array opsional `{ id, title, tone?, tags[], baseColorHex?, capColors[], casingStyle?, size? }` dengan hex warna sinkron katalog aktif. Dipakai untuk rekomendasi template di `summary` tanpa retrain dan tanpa mengarang nilai `draft`. |
 
 ---
 
@@ -217,3 +233,82 @@ Layanan AI harus lulus seluruh skenario berikut sebelum integrasi penuh dan demo
      - Token autentikasi (`AI_KEYCAP_API_KEY`)
      - Contoh payload `curl` untuk `GET /health` dan `POST /keycap/draft` yang sudah berjalan.
    - Setelah diterima, tim Backend memasang proxy route `POST /api/v1/ai/keycap-draft` (terhubung ke `AiDraftLog`) dan memverifikasi alur end-to-end langsung di halaman `/generator/puzzle-keycap`.
+
+---
+
+## 7. Panduan Uji Coba End-to-End untuk Tim AI
+
+UI chatbot sudah tersedia di halaman **`/generator/puzzle-keycap`** (tombol **"Buat draf dengan AI"**) dan proxy Backend sudah aktif di `POST /api/v1/ai/keycap-draft`.
+
+### Opsi A — Uji Coba di Lokal (3 Terminal)
+
+1. **Terminal 1 — Jalankan `ai-model` (`:8000`)**
+   ```bash
+   cd ai-model
+   uvicorn app.main:app --reload --port 8000
+   ```
+   Cek cepat:
+   ```bash
+   curl http://localhost:8000/health
+   ```
+
+2. **Terminal 2 — Jalankan `backend` (`:4000`)**
+   Tambahkan ke `backend/.env` (jangan di-commit):
+   ```env
+   AI_KEYCAP_API_URL=http://localhost:8000
+   AI_KEYCAP_API_KEY= # isi sama dengan ai-model bila auth diaktifkan
+   AI_REQUEST_TIMEOUT_MS=8000
+   ```
+   Lalu jalankan:
+   ```bash
+   cd backend
+   npm run dev
+   ```
+
+3. **Terminal 3 — Jalankan `frontend` (`:3000`)**
+   Pastikan `frontend/.env.local` mengarah ke `NEXT_PUBLIC_API_BASE_URL=http://localhost:4000/api/v1`, lalu:
+   ```bash
+   cd frontend
+   npm run dev
+   ```
+   Buka `http://localhost:3000/generator/puzzle-keycap` → klik **"Buat draf dengan AI"** → coba prompt lengkap, ambigu, > 8 huruf, rekomendasi template, dan revisi multi-turn.
+
+### Opsi B — Uji Coba di Produksi (Vercel)
+
+1. Deploy `ai-model` ke layanan publik **HTTPS**.
+2. Di **Vercel → Project `giftery-backend` → Settings → Environment Variables**, tambahkan:
+   - `AI_KEYCAP_API_URL=https://<domain-ai-model>` *(tanpa trailing slash)*
+   - `AI_KEYCAP_API_KEY=<token>` *(jika diaktifkan di `ai-model`)*
+   - `AI_REQUEST_TIMEOUT_MS=8000`
+3. **Redeploy** `giftery-backend`.
+4. Buka `https://giftery-frontend.vercel.app/generator/puzzle-keycap` → klik **"Buat draf dengan AI"**.
+
+### Cek Cepat via `curl` ke Proxy Backend
+
+```bash
+curl -X POST http://localhost:4000/api/v1/ai/keycap-draft \
+  -H "Content-Type: application/json" \
+  -d '{
+    "prompt": "Rekomendasi keycap pastel untuk kado",
+    "sessionContext": {
+      "previousDraft": null,
+      "templates": [
+        {
+          "id": "you-pastel",
+          "title": "YOU pastel",
+          "tone": "lavender",
+          "tags": ["lavender", "you", "pastel"],
+          "baseColorHex": "#FFFFFF",
+          "capColors": ["#FCC7D5", "#8B5CF6", "#2458E9"],
+          "casingStyle": "Smooth",
+          "size": "Kecil"
+        }
+      ]
+    }
+  }'
+```
+
+### Troubleshooting Singkat
+
+- **Muncul pesan *"Asisten AI sedang tidak tersedia"* (`fallbackManual: true`)**: cek nilai `AI_KEYCAP_API_URL`, status `GET /health` layanan AI, kecocokan `AI_KEYCAP_API_KEY`, atau waktu respons > `8000 ms`. Detail error tercatat pada kolom `rawResponseJson` di tabel `AiDraftLog`.
+- **Warna template/draf tidak muncul di editor**: pastikan hex warna sesuai 10 warna katalog aktif (`PUTIH` `#FFFFFF` s.d. `ABU_ABU` `#A6A9AA`).
