@@ -71,6 +71,16 @@ def build_draft(request: DraftRequest) -> DraftResponse:
         previous and (previous.text or previous.fontName or previous.size or previous.baseColorHex)
     )
 
+    if not has_previous and engine.is_noise(request.prompt):
+        return DraftResponse(
+            intent="OUT_OF_SCOPE",
+            modelName=MODEL_NAME,
+            confidence=0.95,
+            summary=OOS_ADMIN_SUMMARY,
+            draft=None,
+            clarifications=[],
+        )
+
     pred_intent, confidence = predict_intent(request.prompt, has_previous)
     if has_previous:
         pred_intent = "UPDATE_KEYCAP_DRAFT"

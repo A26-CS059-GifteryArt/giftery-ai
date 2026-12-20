@@ -224,3 +224,48 @@ def test_tanpa_templates_tetap_kompatibel(client):
     assert draft["text"] == "RAKA"
     assert "size" not in draft and "baseColorHex" not in draft and "fontName" not in draft
     assert "Inspirasi template" not in result["summary"]
+
+
+def test_noise_p_dianggap_out_of_scope(client):
+    result = ask(client, "p")
+    assert result["intent"] == "OUT_OF_SCOPE"
+    assert result["draft"] is None
+
+
+def test_bare_name_raka(client):
+    result = ask(client, "raka")
+    assert result["intent"] == "CREATE_KEYCAP_DESIGN"
+    assert result["draft"]["text"] == "RAKA"
+
+
+def test_multiturn_ganti_hurufnya_jadi_dina(client):
+    result = ask(
+        client,
+        "ganti hurufnya jadi DINA aja, yang lain tetep, terus tambahin casing bubbly",
+        previous={"text": "RAKA", "size": "Sedang", "baseColorHex": "#FFFFFF"},
+    )
+    assert result["intent"] == "UPDATE_KEYCAP_DRAFT"
+    draft = result["draft"]
+    assert draft["text"] == "DINA"
+    assert draft["size"] == "Sedang"
+    assert draft["baseColorHex"] == "#FFFFFF"
+    assert all(letter["casingStyle"] == "Bubbly" for letter in draft["letters"])
+
+
+def test_nama_lengkap_tidak_dipotong_diam_diam(client):
+    result = ask(client, "nama MUHAMMAD RIZKI PRATAMA")
+    assert result["draft"] is None or result["draft"].get("text") != "MUHAMMAD"
+    assert "text" in fields(result)
+
+
+def test_emoji_mixed_nama_raka(client):
+    result = ask(client, "tulisan ❤️RAKA🔥 dong warna biru")
+    assert result["draft"]["text"] == "RAKA"
+    assert all(letter["bodyColorHex"] == "#2458E9" for letter in result["draft"]["letters"])
+
+
+def test_angka_2026(client):
+    result = ask(client, "buatkan angka 2026 warna biru putih")
+    assert result["draft"]["text"] == "2026"
+    assert all(letter["bodyColorHex"] == "#2458E9" for letter in result["draft"]["letters"])
+    assert all(letter["textColorHex"] == "#FFFFFF" for letter in result["draft"]["letters"])

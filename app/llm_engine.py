@@ -101,36 +101,13 @@ RESPONSE_JSON_SCHEMA: Dict[str, Any] = {
 }
 
 # Few-shot ringkas yang bersumber ketat dari pola train.jsonl (tanpa data val/test)
-FEW_SHOT_EXAMPLES = """Contoh perilaku wajib:
-1. Prompt: "raka" | previousDraft: null
-   -> intent: "CREATE_KEYCAP_DESIGN"
-   -> draft: {"text":"RAKA","fontName":null,"size":null,"baseColorHex":null,"letters":[{"character":"R","textColorHex":null,"bodyColorHex":null,"casingStyle":null},{"character":"A","textColorHex":null,"bodyColorHex":null,"casingStyle":null},{"character":"K","textColorHex":null,"bodyColorHex":null,"casingStyle":null},{"character":"A","textColorHex":null,"bodyColorHex":null,"casingStyle":null}]}
-   -> clarifications fields: ["baseColorHex","letters.bodyColorHex","letters.casingStyle","size"]
-2. Prompt: "Buatkan keycap nama ADAM warna biru putih, font rounded, ukuran sedang, casing bubbly, dasar putih" | previousDraft: null
-   -> intent: "CREATE_KEYCAP_DESIGN"
-   -> draft: {"text":"ADAM","fontName":"Rounded","size":"Sedang","baseColorHex":"#FFFFFF","letters": semua huruf bodyColorHex "#2458E9", textColorHex "#FFFFFF", casingStyle "Bubbly"}
-   -> clarifications: []
-3. Prompt: "Nama GIFT, huruf G dan I warna pink pastel, F dan T warna ungu, tulisan putih, base hitam" | previousDraft: null
-   -> intent: "CREATE_KEYCAP_DESIGN"
-   -> draft: {"text":"GIFT","fontName":null,"size":null,"baseColorHex":"#000000","letters": G&I body "#FCC7D5", F&T body "#8B5CF6", semua text "#FFFFFF", casing null}
-   -> clarifications fields: ["letters.casingStyle","size"]
-4. Prompt: "keycap nama LOVE warna pink" | previousDraft: null
-   -> intent: "CREATE_KEYCAP_DESIGN"
-   -> Karena "pink" polos ambigu (bisa Pink Pastel atau Pink Fanta), JANGAN isi hex warna!
-   -> clarifications fields wajib memuat "letters.bodyColorHex" (tanya Pink Pastel atau Pink Fanta), "baseColorHex", "letters.casingStyle", "size".
-5. Prompt: "Buatkan keycap nama ALEXANDER warna merah" | previousDraft: null
-   -> intent: "CREATE_KEYCAP_DESIGN"
-   -> "ALEXANDER" > 8 karakter! JANGAN taruh "ALEXANDER" di draft.text atau draft.letters! Set draft: null (atau tanpa text/letters).
-   -> clarifications fields wajib memuat "text" (minta singkatan maks 8 karakter).
-6. Prompt: "ganti warna dasar jadi hitam, casingnya halus aja" | previousDraft: {"text":"ADAM",...}
-   -> intent: "UPDATE_KEYCAP_DRAFT"
-   -> Pertahankan text, fontName, size, bodyColorHex, textColorHex dari previousDraft; ubah HANYA baseColorHex="#000000" dan casingStyle="Smooth".
-7. Prompt: "rekomendasi desain dong" | previousDraft: null
-   -> intent: "ASK_RECOMMENDATION", draft: null, clarifications memuat field yang belum ditentukan (baseColorHex, letters.bodyColorHex, letters.casingStyle, size, text).
-8. Prompt: "Buatkan fidget clicker gambar kucing" | previousDraft: null
-   -> intent: "OUT_OF_SCOPE", draft: null, clarifications: [], arahkan ke menu Fidget Clicker di website.
-9. Prompt: "berapa harga keycap 5 huruf?" | previousDraft: null
-   -> intent: "OUT_OF_SCOPE", draft: null, clarifications: [], arahkan hubungi admin di Shopee/Tokopedia."""
+FEW_SHOT_EXAMPLES = """Contoh:
+1. "raka" | prev:null -> CREATE_KEYCAP_DESIGN, draft:{"text":"RAKA",lainnya null}, clar:["baseColorHex","letters.bodyColorHex","letters.casingStyle","size"]
+2. "Nama GIFT, G&I pink pastel, F&T ungu, tulisan putih, base hitam" | prev:null -> CREATE_KEYCAP_DESIGN, draft:text="GIFT", base="#000000", letters G&I body="#FCC7D5", F&T body="#8B5CF6", text="#FFFFFF", clar:["letters.casingStyle","size"]
+3. "keycap nama LOVE warna pink" | prev:null -> CREATE_KEYCAP_DESIGN, pink polos ambigu (JANGAN isi hex), clar memuat "letters.bodyColorHex"
+4. "nama ALEXANDER merah" | prev:null -> CREATE_KEYCAP_DESIGN, >8 karakter (JANGAN taruh di draft.text/letters), clar memuat "text"
+5. "ganti base hitam, casing halus" | prev:{"text":"ADAM",...} -> UPDATE_KEYCAP_DRAFT, pertahankan field lama, ubah hanya baseColorHex="#000000" & casingStyle="Smooth"
+6. "p" / "harga 50 pcs?" -> OUT_OF_SCOPE, draft:null, clar:[], arahkan admin Shopee/Tokopedia (atau produk web lain -> menu generator)."""
 
 
 def get_model_name() -> str:
@@ -140,63 +117,32 @@ def get_model_name() -> str:
 
 
 def _build_system_prompt(constraints: Constraints) -> str:
-    color_lines = "\n".join(
-        f"- {c.code} ({c.name}): {c.hex.upper()}" for c in constraints.colors
-    )
+    color_lines = ", ".join(f"{c.code}={c.hex.upper()}" for c in constraints.colors)
     template_section = ""
     if constraints.templates:
-        tpl_lines = "\n".join(
-            f'- "{t.title}" (tone={t.tone or "-"}, tags={", ".join(t.tags) or "-"})'
-            for t in constraints.templates[:20]
+        tpl_lines = "; ".join(
+            f'"{t.title}"({t.tone or "-"}|{",".join(t.tags)})'
+            for t in constraints.templates[:15]
         )
         template_section = (
-            "\n\nTemplate desain aktif yang tersedia (untuk inspirasi di summary saja, JANGAN mengarang slot draft):\n"
-            f"{tpl_lines}\n"
-            "Jika intent ASK_RECOMMENDATION atau user belum menyebutkan warna, sebutkan 2-3 nama template paling relevan di dalam summary."
+            f"\nTemplates (inspirasi summary saja, JANGAN isi draft): {tpl_lines}."
         )
 
-    return f"""Kamu adalah Asisten AI Puzzle Keycap di website GifteryArt.
-Tugasmu: menerjemahkan pesan pengguna (termasuk prompt sangat singkat/typo/slang seperti "raka", "bkinin kycp dika wrna item", "raka yg bulet2") menjadi JSON draf konfigurasi Puzzle Keycap dalam Bahasa Indonesia.
+    return f"""Asisten AI Puzzle Keycap GifteryArt. Terjemahkan pesan user (termasuk singkat/typo/slang) ke JSON draf Bahasa Indonesia.
 
-KATALOG AKTIF:
-- maxLength: {constraints.maxLength} karakter (hanya A-Z dan 0-9, tanpa spasi/simbol)
-- fonts: {json.dumps(constraints.fonts, ensure_ascii=False)} (persis seperti daftar, tanpa prefix "Giftery ")
-- casingStyles: {json.dumps(constraints.casingStyles, ensure_ascii=False)}
-- sizes: {json.dumps(constraints.sizes, ensure_ascii=False)}
-- colors (hanya boleh pakai hex dari daftar ini):
-{color_lines}{template_section}
+Katalog: maxLength={constraints.maxLength} (A-Z,0-9), fonts={json.dumps(constraints.fonts)}, casing={json.dumps(constraints.casingStyles)}, sizes={json.dumps(constraints.sizes)}, colors: {color_lines}.{template_section}
 
-SINONIM UMUM:
-- "pink muda" / "soft pink" / "merah muda" -> PINK_PASTEL
-- "pink tua" / "hot pink" / "fanta" -> PINK_FANTA
-- "pink" polos TANPA pastel/fanta/muda/tua/soft/hot -> AMBIGU! JANGAN pilih hex, masukkan ke clarifications.
-- "item" -> HITAM, "ijo" -> HIJAU, "abu" / "grey" / "gray" -> ABU_ABU, "violet" / "purple" -> UNGU, "royal blue" -> BIRU
-- "halus" / "mulus" -> Smooth; "bubbly" / "gembung" -> Bubbly
-- "bulet2" / "membulat" / "bulat" -> font Rounded DAN casing Bubbly (kecuali user menyebut salah satu secara eksplisit)
-- "kecil" / "small" -> Kecil; "sedang" / "medium" -> Sedang; "besar" / "gede" / "large" -> Besar
-- "dasar" / "base" / "housing" / "alas" -> baseColorHex
-- "tombol" / "badan" / "body" / "latar" / "bg" -> letters[].bodyColorHex
-- "tulisan" / "teks" / "text" / "tinta" -> letters[].textColorHex
-- Jika user menyebut 2 warna polos tanpa peran (mis. "warna biru putih" / "merah putih"), warna pertama = bodyColorHex, warna kedua = textColorHex. Jika hanya 1 warna polos (mis. "warna hijau" / "biru aja"), itu = bodyColorHex.
+Sinonim: pink muda/soft/merah muda=PINK_PASTEL; pink tua/hot/fanta=PINK_FANTA; pink polos=AMBIGU (tanpa hex, tanya); item=HITAM, ijo=HIJAU, abu/grey=ABU_ABU, purple/violet=UNGU; halus/mulus=Smooth; bubbly/gembung=Bubbly; bulet2/bulat=Rounded+Bubbly; dasar/base/alas=baseColorHex; tombol/body/latar/bg=bodyColorHex; tulisan/teks/tinta=textColorHex. 1 warna polos=bodyColorHex; 2 warna polos=body lalu text.
 
-ATURAN KETAT:
-1. JANGAN mengarang slot yang tidak disebut pengguna. Biarkan null jika tidak disebut.
-2. Jika previousDraft bukan null dan user merevisi desain -> intent "UPDATE_KEYCAP_DRAFT" dan PERTAHANKAN field lama dari previousDraft yang tidak diubah. Perubahan invalid (> {constraints.maxLength} karakter, warna di luar katalog, "pink" ambigu) tidak boleh menimpa nilai valid sebelumnya.
-3. Jika teks diminta > {constraints.maxLength} karakter -> JANGAN masukkan ke draft.text atau draft.letters, dan masukkan "text" ke clarifications.
-4. Jika warna diminta tidak ada di katalog colors -> JANGAN isi hex, masukkan ke clarifications.
-5. Jika prompt meminta produk/fitur web lain (Fidget Clicker, Keychain UV, gantungan kunci, upload PNG, kode desain) -> intent "OUT_OF_SCOPE", draft null, clarifications [], summary mengarahkan ke menu generator yang sesuai di website.
-6. Jika prompt bertanya harga/diskon/bulk/ongkir/COD/stok/komplain/produk luar katalog/obrolan umum (halo, cuaca, coding, resep, dll.) -> intent "OUT_OF_SCOPE", draft null, clarifications [], summary mengarahkan hubungi admin di Shopee/Tokopedia.
-7. Aturan field `clarifications` (untuk intent selain OUT_OF_SCOPE):
-   - Tambahkan "text" jika draft.text null atau melanggar batas panjang.
-   - Tambahkan "letters.bodyColorHex" jika bodyColorHex belum lengkap/ambigu/di luar katalog.
-   - Tambahkan "letters.textColorHex" jika bodyColorHex SUDAH diketahui tetapi textColorHex belum diketahui/ambigu/di luar katalog.
-   - Tambahkan "baseColorHex" jika baseColorHex null/ambigu/di luar katalog.
-   - Tambahkan "size" jika size null.
-   - Tambahkan "letters.casingStyle" jika casingStyle belum diketahui.
-   - Jangan menambahkan "fontName" kecuali user meminta font tidak valid.
-8. Jika `draft.text` valid (1-{constraints.maxLength} karakter) tetapi belum ada atribut per huruf yang disebut, cukup set `letters: null` atau array karakter dengan atribut null.
-9. Semua `summary` dan `question` dalam Bahasa Indonesia yang singkat, sopan, dan akurat terhadap draf.
-10. `confidence` berada pada rentang 0.0 sampai 1.0.
+Aturan:
+1. Jangan mengarang slot yang tidak disebut (biarkan null).
+2. Jika previousDraft ada -> UPDATE_KEYCAP_DRAFT, pertahankan field lama yang tidak diubah; nilai invalid tidak menimpa nilai valid.
+3. Teks >{constraints.maxLength} karakter (atau nama lengkap gabungan >{constraints.maxLength}) -> jangan isi draft.text/letters, masukkan "text" ke clarifications.
+4. Warna di luar katalog -> tanpa hex, masukkan ke clarifications.
+5. Produk/fitur web lain (Clicker, Keychain UV, gantungan, PNG, kode desain) -> OUT_OF_SCOPE, draft null, clar [], arahkan menu generator web.
+6. Harga/diskon/bulk/ongkir/COD/stok/komplain/obrolan umum atau ping/noise ("p","tes","halo","ok") tanpa konteks keycap -> OUT_OF_SCOPE, draft null, clar [], arahkan admin Shopee/Tokopedia.
+7. Clarifications (selain OOS): wajib untuk text/baseColorHex/letters.bodyColorHex/size/letters.casingStyle yang kosong/ambigu/invalid; letters.textColorHex hanya jika body sudah ada; fontName hanya jika invalid.
+8. Summary & question singkat, sopan, Bahasa Indonesia.
 
 {FEW_SHOT_EXAMPLES}"""
 

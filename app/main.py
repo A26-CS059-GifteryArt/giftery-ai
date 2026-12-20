@@ -21,6 +21,17 @@ def require_api_key(authorization: Optional[str] = Header(default=None)) -> None
         raise HTTPException(status_code=401, detail="Token tidak valid.", headers={"WWW-Authenticate": "Bearer"})
 
 
+@app.get("/")
+def root() -> dict:
+    return {
+        "service": "giftery-ai",
+        "status": "ok",
+        "model": get_active_model_name(),
+        "health": "/health",
+        "docs": "/docs",
+    }
+
+
 @app.get("/health")
 def health() -> dict:
     return {"status": "ok", "model": get_active_model_name()}

@@ -25,12 +25,12 @@ COLOR_WORDS: Dict[str, str] = {
     "merah muda": "PINK_PASTEL",
     "pink fanta": "PINK_FANTA", "pink tua": "PINK_FANTA", "hot pink": "PINK_FANTA", "fanta": "PINK_FANTA",
     "pink": AMBIGUOUS_PINK,
-    "putih": "PUTIH", "white": "PUTIH",
-    "hitam": "HITAM", "black": "HITAM",
+    "putih": "PUTIH", "white": "PUTIH", "ptih": "PUTIH",
+    "hitam": "HITAM", "black": "HITAM", "item": "HITAM",
     "biru royal": "BIRU", "royal blue": "BIRU", "biru": "BIRU", "blue": "BIRU",
     "merah": "MERAH", "red": "MERAH",
     "kuning": "KUNING", "yellow": "KUNING",
-    "hijau": "HIJAU", "green": "HIJAU",
+    "hijau": "HIJAU", "green": "HIJAU", "ijo": "HIJAU",
     "ungu": "UNGU", "purple": "UNGU", "violet": "UNGU",
     "abu-abu": "ABU_ABU", "abu abu": "ABU_ABU", "abu": "ABU_ABU", "grey": "ABU_ABU", "gray": "ABU_ABU",
 }
@@ -43,10 +43,58 @@ BASE_CUES = {"dasar", "dasarnya", "base", "housing", "alas"}
 TEXT_CUES = {"tulisan", "teks", "text", "tinta", "huruf"}
 BODY_CUES = {"badan", "body", "tombol", "latar", "background", "bg"}
 
-_NAME_RE = re.compile(r"\b(?:nama|inisial|bertuliskan|kata)(?:nya)?\s+([a-z0-9]+)")
+_CHANGE_TEXT_RE = re.compile(
+    r"\b(?:ganti|ubah)\s+(?:nama|teks|text|tulisan|tulsan|huruf|kata)(?:nya)?\s+(?:jadi|menjadi|ke)\s+([^\n,.;!?]+)"
+)
+_NAME_RE = re.compile(
+    r"\b(?:nama|inisial|bertuliskan|tulisan|tulsan|teks|angka|kata+)(?:nya)?\s+([^\n,.;!?]+)"
+)
 _QUOTED_RE = re.compile(r"[\"“”'‘’]([a-z0-9]{1,20})[\"“”'‘’]")
 _NOT_A_NAME = {"keycap", "warna", "font", "ukuran", "casing", "dengan", "yang", "untuk", "dan", "gaya",
                "dasar", "base"} | set(COLOR_WORDS)
+_STOP_AFTER_NAME = _NOT_A_NAME | {
+    "wrna", "warna", "berwarna", "aja", "saja", "dong", "ya", "deh", "nih", "tuh",
+    "jadi", "menjadi", "ke", "buat", "pake", "pakai", "sama", "sm", "yg", "yang",
+    "smooth", "bubbly", "halus", "mulus", "membulat", "bulat", "gembung",
+    "kecil", "small", "sedang", "medium", "besar", "large", "gede",
+    "sans", "serif", "mono", "rounded", "huruf", "hurufnya", "tulisan", "tulisannya",
+    "tombol", "badan", "body", "latar", "background", "bg", "dasarnya", "housing", "alas",
+    "eh", "gajadi", "terus", "dan", "atau", "tp", "tapi", "biar", "supaya",
+}
+_NOISE_RE = re.compile(r"^(?:p+|tes+|test+|halo+|hai+|hi+|ok+|oke+|ya+|cek+|ping+)$")
+_BARE_SKIP = _STOP_AFTER_NAME | {
+    "halo", "hai", "hello", "selamat", "pagi", "siang", "sore", "malam",
+    "permisi", "makasih", "terima", "kasih", "rekomendasi", "rekomendasiin",
+    "saran", "ide", "bingung", "terserah", "pilihin", "inspirasi",
+    "clicker", "fidget", "keychain", "gantungan", "keycap", "puzzle",
+    "harga", "ongkir", "stok", "cod",
+}
+
+
+def is_noise(prompt: str) -> bool:
+    norm = re.sub(r"\s+", " ", prompt.lower()).strip()
+    return bool(_NOISE_RE.fullmatch(norm))
+
+
+def _extract_name_from_phrase(phrase: str, max_length: int) -> Tuple[Optional[str], Optional[str]]:
+    tokens: List[str] = []
+    for raw in phrase.split():
+        cleaned = re.sub(r"[^a-z0-9]", "", raw.lower())
+        if not cleaned:
+            if tokens:
+                break
+            continue
+        if cleaned in _STOP_AFTER_NAME:
+            break
+        tokens.append(cleaned)
+        if len(tokens) >= 4:
+            break
+    if not tokens:
+        return None, None
+    joined = "".join(tokens)
+    if len(joined) > max_length:
+        return None, " ".join(tokens).upper()
+    return joined.upper(), None
 _FONT_RE = re.compile(r"\b(sans|serif|mono|rounded)\b")
 _SIZE_RE = re.compile(r"\b(kecil|small|sedang|medium|besar|large)\b")
 _SIZE_WORDS = {"kecil": "Kecil", "small": "Kecil", "sedang": "Sedang", "medium": "Sedang",
@@ -89,15 +137,31 @@ def _parse(prompt: str, constraints: Constraints) -> Parsed:
     lower = re.sub(r"\s+", " ", prompt.lower()).strip()
     parsed = Parsed()
 
-    for match in itertools.chain(_NAME_RE.finditer(lower), _QUOTED_RE.finditer(lower)):
-        token = match.group(1)
-        if token in _NOT_A_NAME:
-            continue
-        if len(token) > constraints.maxLength:
-            parsed.text_too_long = token.upper()
-        else:
-            parsed.text = token.upper()
-        break
+    for match in itertools.chain(_CHANGE_TEXT_RE.finditer(lower), _NAME_RE.finditer(lower)):
+        ok_text, long_text = _extract_name_from_phrase(match.group(1), constraints.maxLength)
+        if ok_text or long_text:
+            parsed.text = ok_text
+            parsed.text_too_long = long_text
+            break
+
+    if not parsed.text and not parsed.text_too_long:
+        for match in _QUOTED_RE.finditer(lower):
+            token = match.group(1)
+            if token in _NOT_A_NAME:
+                continue
+            if len(token) > constraints.maxLength:
+                parsed.text_too_long = token.upper()
+            else:
+                parsed.text = token.upper()
+            break
+
+    if not parsed.text and not parsed.text_too_long and not is_noise(lower):
+        bare = re.sub(r"^[^a-z0-9]+|[^a-z0-9]+$", "", lower)
+        if re.fullmatch(r"[a-z0-9]{2,20}", bare) and bare not in _BARE_SKIP:
+            if len(bare) > constraints.maxLength:
+                parsed.text_too_long = bare.upper()
+            else:
+                parsed.text = bare.upper()
 
     font = _FONT_RE.search(lower)
     if font:
@@ -147,6 +211,8 @@ def _parse(prompt: str, constraints: Constraints) -> Parsed:
 
 
 def _is_out_of_scope(prompt: str, parsed: Parsed, has_previous: bool) -> bool:
+    if is_noise(prompt) and not has_previous:
+        return True
     lower = prompt.lower()
     mentions_keycap = bool(_KEYCAP_RE.search(lower))
     is_recommendation = bool(_REC_RE.search(lower))

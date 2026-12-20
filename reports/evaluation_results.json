@@ -2,16 +2,16 @@
   {
     "model": "rules-baseline-v0",
     "n_test": 69,
-    "intent_accuracy": 0.8696,
-    "intent_macro_f1": 0.8452,
-    "slot_micro_precision": 0.9634,
-    "slot_micro_recall": 0.8103,
-    "slot_micro_f1": 0.8802,
+    "intent_accuracy": 0.9275,
+    "intent_macro_f1": 0.8994,
+    "slot_micro_precision": 0.9565,
+    "slot_micro_recall": 0.9026,
+    "slot_micro_f1": 0.9288,
     "slot_per_field": {
       "text": {
         "precision": 1.0,
-        "recall": 0.6667,
-        "f1": 0.8
+        "recall": 0.8333,
+        "f1": 0.9091
       },
       "fontName": {
         "precision": 1.0,
@@ -29,34 +29,34 @@
         "f1": 0.9455
       },
       "letters.bodyColorHex": {
-        "precision": 0.8421,
-        "recall": 0.5714,
-        "f1": 0.6809
+        "precision": 0.8333,
+        "recall": 0.7143,
+        "f1": 0.7692
       },
       "letters.textColorHex": {
-        "precision": 0.9524,
-        "recall": 0.8,
-        "f1": 0.8696
+        "precision": 0.92,
+        "recall": 0.92,
+        "f1": 0.92
       },
       "letters.casingStyle": {
         "precision": 1.0,
-        "recall": 0.85,
-        "f1": 0.9189
+        "recall": 1.0,
+        "f1": 1.0
       }
     },
-    "draft_exact_match": 0.7101,
-    "clarification_precision": 0.8562,
-    "clarification_recall": 0.8303,
-    "clarification_f1": 0.8431,
-    "clarification_exact_match": 0.6232,
+    "draft_exact_match": 0.8116,
+    "clarification_precision": 0.8895,
+    "clarification_recall": 0.9273,
+    "clarification_f1": 0.908,
+    "clarification_exact_match": 0.7391,
     "schema_validity_pct": 100.0,
-    "latency_p50_ms": 0.4,
-    "latency_p95_ms": 1.0,
+    "latency_p50_ms": 0.2,
+    "latency_p95_ms": 0.4,
     "scenario_intent_acc": {
       "alphanumeric": 1.0,
       "ambiguous": 0.6667,
       "complete": 1.0,
-      "minimal_text_only": 0.5455,
+      "minimal_text_only": 0.9091,
       "multi_turn_update": 1.0,
       "out_of_catalog_color": 1.0,
       "out_of_scope": 0.75,
@@ -138,134 +138,26 @@
         ]
       },
       {
-        "id": "KC-0407",
-        "scenario_type": "alphanumeric",
-        "prompt": "keycap angka 2026 warna hitam kuning, dasar kuning, font sans, ukuran besar, casing smooth",
-        "true_intent": "CREATE_KEYCAP_DESIGN",
-        "pred_intent": "CREATE_KEYCAP_DESIGN",
+        "id": "KC-0403",
+        "scenario_type": "vague_recommendation",
+        "prompt": "buat nama sinta bagusnya warna apa?",
+        "true_intent": "ASK_RECOMMENDATION",
+        "pred_intent": "ASK_RECOMMENDATION",
         "gold_draft": {
-          "text": "2026",
-          "fontName": "Sans",
-          "size": "Besar",
-          "baseColorHex": "#F6DA5A",
-          "letters": [
-            {
-              "character": "2",
-              "textColorHex": "#F6DA5A",
-              "bodyColorHex": "#000000",
-              "casingStyle": "Smooth"
-            },
-            {
-              "character": "0",
-              "textColorHex": "#F6DA5A",
-              "bodyColorHex": "#000000",
-              "casingStyle": "Smooth"
-            },
-            {
-              "character": "2",
-              "textColorHex": "#F6DA5A",
-              "bodyColorHex": "#000000",
-              "casingStyle": "Smooth"
-            },
-            {
-              "character": "6",
-              "textColorHex": "#F6DA5A",
-              "bodyColorHex": "#000000",
-              "casingStyle": "Smooth"
-            }
-          ]
+          "text": "SINTA"
         },
-        "pred_draft": {
-          "fontName": "Sans",
-          "size": "Besar",
-          "baseColorHex": "#F6DA5A"
-        },
-        "gold_clar": [],
+        "pred_draft": null,
+        "gold_clar": [
+          "baseColorHex",
+          "letters.bodyColorHex",
+          "letters.casingStyle",
+          "size"
+        ],
         "pred_clar": [
-          "text"
-        ]
-      },
-      {
-        "id": "KC-0408",
-        "scenario_type": "alphanumeric",
-        "prompt": "keycap angka 777 body merah huruf kuning, base hitam, font rounded, ukuran kecil, bubbly",
-        "true_intent": "CREATE_KEYCAP_DESIGN",
-        "pred_intent": "CREATE_KEYCAP_DESIGN",
-        "gold_draft": {
-          "text": "777",
-          "fontName": "Rounded",
-          "size": "Kecil",
-          "baseColorHex": "#000000",
-          "letters": [
-            {
-              "character": "7",
-              "textColorHex": "#F6DA5A",
-              "bodyColorHex": "#C52C18",
-              "casingStyle": "Bubbly"
-            },
-            {
-              "character": "7",
-              "textColorHex": "#F6DA5A",
-              "bodyColorHex": "#C52C18",
-              "casingStyle": "Bubbly"
-            },
-            {
-              "character": "7",
-              "textColorHex": "#F6DA5A",
-              "bodyColorHex": "#C52C18",
-              "casingStyle": "Bubbly"
-            }
-          ]
-        },
-        "pred_draft": {
-          "fontName": "Rounded",
-          "size": "Kecil",
-          "baseColorHex": "#000000"
-        },
-        "gold_clar": [],
-        "pred_clar": [
-          "text"
-        ]
-      },
-      {
-        "id": "KC-0409",
-        "scenario_type": "alphanumeric",
-        "prompt": "mau keycap tulisan NO7, warna tombol putih tulisan hitam, base hitam, font serif, kecil, smooth",
-        "true_intent": "CREATE_KEYCAP_DESIGN",
-        "pred_intent": "CREATE_KEYCAP_DESIGN",
-        "gold_draft": {
-          "text": "NO7",
-          "fontName": "Serif",
-          "size": "Kecil",
-          "baseColorHex": "#000000",
-          "letters": [
-            {
-              "character": "N",
-              "textColorHex": "#000000",
-              "bodyColorHex": "#FFFFFF",
-              "casingStyle": "Smooth"
-            },
-            {
-              "character": "O",
-              "textColorHex": "#000000",
-              "bodyColorHex": "#FFFFFF",
-              "casingStyle": "Smooth"
-            },
-            {
-              "character": "7",
-              "textColorHex": "#000000",
-              "bodyColorHex": "#FFFFFF",
-              "casingStyle": "Smooth"
-            }
-          ]
-        },
-        "pred_draft": {
-          "fontName": "Serif",
-          "size": "Kecil",
-          "baseColorHex": "#000000"
-        },
-        "gold_clar": [],
-        "pred_clar": [
+          "baseColorHex",
+          "letters.bodyColorHex",
+          "letters.casingStyle",
+          "size",
           "text"
         ]
       },
@@ -334,78 +226,6 @@
         "pred_clar": []
       },
       {
-        "id": "KC-0420",
-        "scenario_type": "minimal_text_only",
-        "prompt": "dika",
-        "true_intent": "CREATE_KEYCAP_DESIGN",
-        "pred_intent": "OUT_OF_SCOPE",
-        "gold_draft": {
-          "text": "DIKA"
-        },
-        "pred_draft": null,
-        "gold_clar": [
-          "baseColorHex",
-          "letters.bodyColorHex",
-          "letters.casingStyle",
-          "size"
-        ],
-        "pred_clar": []
-      },
-      {
-        "id": "KC-0424",
-        "scenario_type": "minimal_text_only",
-        "prompt": "nia",
-        "true_intent": "CREATE_KEYCAP_DESIGN",
-        "pred_intent": "OUT_OF_SCOPE",
-        "gold_draft": {
-          "text": "NIA"
-        },
-        "pred_draft": null,
-        "gold_clar": [
-          "baseColorHex",
-          "letters.bodyColorHex",
-          "letters.casingStyle",
-          "size"
-        ],
-        "pred_clar": []
-      },
-      {
-        "id": "KC-0426",
-        "scenario_type": "minimal_text_only",
-        "prompt": "raka",
-        "true_intent": "CREATE_KEYCAP_DESIGN",
-        "pred_intent": "OUT_OF_SCOPE",
-        "gold_draft": {
-          "text": "RAKA"
-        },
-        "pred_draft": null,
-        "gold_clar": [
-          "baseColorHex",
-          "letters.bodyColorHex",
-          "letters.casingStyle",
-          "size"
-        ],
-        "pred_clar": []
-      },
-      {
-        "id": "KC-0427",
-        "scenario_type": "minimal_text_only",
-        "prompt": "tio",
-        "true_intent": "CREATE_KEYCAP_DESIGN",
-        "pred_intent": "OUT_OF_SCOPE",
-        "gold_draft": {
-          "text": "TIO"
-        },
-        "pred_draft": null,
-        "gold_clar": [
-          "baseColorHex",
-          "letters.bodyColorHex",
-          "letters.casingStyle",
-          "size"
-        ],
-        "pred_clar": []
-      },
-      {
         "id": "KC-0434",
         "scenario_type": "over_length",
         "prompt": "order keycap nama BENEDICTUS warna hitam putih",
@@ -424,51 +244,6 @@
           "baseColorHex",
           "letters.casingStyle",
           "size",
-          "text"
-        ]
-      },
-      {
-        "id": "KC-0438",
-        "scenario_type": "partial",
-        "prompt": "keycap tulisan DARA, warna badan hijau, font sans, ukuran large",
-        "true_intent": "CREATE_KEYCAP_DESIGN",
-        "pred_intent": "CREATE_KEYCAP_DESIGN",
-        "gold_draft": {
-          "text": "DARA",
-          "fontName": "Sans",
-          "size": "Besar",
-          "letters": [
-            {
-              "character": "D",
-              "bodyColorHex": "#34A853"
-            },
-            {
-              "character": "A",
-              "bodyColorHex": "#34A853"
-            },
-            {
-              "character": "R",
-              "bodyColorHex": "#34A853"
-            },
-            {
-              "character": "A",
-              "bodyColorHex": "#34A853"
-            }
-          ]
-        },
-        "pred_draft": {
-          "fontName": "Sans",
-          "size": "Besar"
-        },
-        "gold_clar": [
-          "baseColorHex",
-          "letters.casingStyle",
-          "letters.textColorHex"
-        ],
-        "pred_clar": [
-          "baseColorHex",
-          "letters.casingStyle",
-          "letters.textColorHex",
           "text"
         ]
       },
@@ -495,6 +270,344 @@
           "letters.casingStyle",
           "text"
         ]
+      },
+      {
+        "id": "KC-0440",
+        "scenario_type": "partial",
+        "prompt": "pesan keycap tulisan VINA warna putih hitam, dasar hitam",
+        "true_intent": "CREATE_KEYCAP_DESIGN",
+        "pred_intent": "CREATE_KEYCAP_DESIGN",
+        "gold_draft": {
+          "text": "VINA",
+          "baseColorHex": "#000000",
+          "letters": [
+            {
+              "character": "V",
+              "textColorHex": "#000000",
+              "bodyColorHex": "#FFFFFF"
+            },
+            {
+              "character": "I",
+              "textColorHex": "#000000",
+              "bodyColorHex": "#FFFFFF"
+            },
+            {
+              "character": "N",
+              "textColorHex": "#000000",
+              "bodyColorHex": "#FFFFFF"
+            },
+            {
+              "character": "A",
+              "textColorHex": "#000000",
+              "bodyColorHex": "#FFFFFF"
+            }
+          ]
+        },
+        "pred_draft": {
+          "text": "VINA",
+          "baseColorHex": "#000000",
+          "letters": [
+            {
+              "character": "V",
+              "textColorHex": "#FFFFFF",
+              "bodyColorHex": "#000000"
+            },
+            {
+              "character": "I",
+              "textColorHex": "#FFFFFF",
+              "bodyColorHex": "#000000"
+            },
+            {
+              "character": "N",
+              "textColorHex": "#FFFFFF",
+              "bodyColorHex": "#000000"
+            },
+            {
+              "character": "A",
+              "textColorHex": "#FFFFFF",
+              "bodyColorHex": "#000000"
+            }
+          ]
+        },
+        "gold_clar": [
+          "letters.casingStyle",
+          "size"
+        ],
+        "pred_clar": [
+          "letters.casingStyle",
+          "size"
+        ]
+      },
+      {
+        "id": "KC-0441",
+        "scenario_type": "partial_casual",
+        "prompt": "fajar biru dasar putih",
+        "true_intent": "CREATE_KEYCAP_DESIGN",
+        "pred_intent": "CREATE_KEYCAP_DESIGN",
+        "gold_draft": {
+          "text": "FAJAR",
+          "baseColorHex": "#FFFFFF",
+          "letters": [
+            {
+              "character": "F",
+              "bodyColorHex": "#2458E9"
+            },
+            {
+              "character": "A",
+              "bodyColorHex": "#2458E9"
+            },
+            {
+              "character": "J",
+              "bodyColorHex": "#2458E9"
+            },
+            {
+              "character": "A",
+              "bodyColorHex": "#2458E9"
+            },
+            {
+              "character": "R",
+              "bodyColorHex": "#2458E9"
+            }
+          ]
+        },
+        "pred_draft": {
+          "baseColorHex": "#FFFFFF"
+        },
+        "gold_clar": [
+          "letters.casingStyle",
+          "letters.textColorHex",
+          "size"
+        ],
+        "pred_clar": [
+          "letters.casingStyle",
+          "letters.textColorHex",
+          "size",
+          "text"
+        ]
+      },
+      {
+        "id": "KC-0442",
+        "scenario_type": "partial_casual",
+        "prompt": "ilham medium hitam",
+        "true_intent": "CREATE_KEYCAP_DESIGN",
+        "pred_intent": "CREATE_KEYCAP_DESIGN",
+        "gold_draft": {
+          "text": "ILHAM",
+          "size": "Sedang",
+          "letters": [
+            {
+              "character": "I",
+              "bodyColorHex": "#000000"
+            },
+            {
+              "character": "L",
+              "bodyColorHex": "#000000"
+            },
+            {
+              "character": "H",
+              "bodyColorHex": "#000000"
+            },
+            {
+              "character": "A",
+              "bodyColorHex": "#000000"
+            },
+            {
+              "character": "M",
+              "bodyColorHex": "#000000"
+            }
+          ]
+        },
+        "pred_draft": {
+          "size": "Sedang"
+        },
+        "gold_clar": [
+          "baseColorHex",
+          "letters.casingStyle",
+          "letters.textColorHex"
+        ],
+        "pred_clar": [
+          "baseColorHex",
+          "letters.casingStyle",
+          "letters.textColorHex",
+          "text"
+        ]
+      },
+      {
+        "id": "KC-0443",
+        "scenario_type": "partial_casual",
+        "prompt": "kevin small biru",
+        "true_intent": "CREATE_KEYCAP_DESIGN",
+        "pred_intent": "CREATE_KEYCAP_DESIGN",
+        "gold_draft": {
+          "text": "KEVIN",
+          "size": "Kecil",
+          "letters": [
+            {
+              "character": "K",
+              "bodyColorHex": "#2458E9"
+            },
+            {
+              "character": "E",
+              "bodyColorHex": "#2458E9"
+            },
+            {
+              "character": "V",
+              "bodyColorHex": "#2458E9"
+            },
+            {
+              "character": "I",
+              "bodyColorHex": "#2458E9"
+            },
+            {
+              "character": "N",
+              "bodyColorHex": "#2458E9"
+            }
+          ]
+        },
+        "pred_draft": {
+          "size": "Kecil"
+        },
+        "gold_clar": [
+          "baseColorHex",
+          "letters.casingStyle",
+          "letters.textColorHex"
+        ],
+        "pred_clar": [
+          "baseColorHex",
+          "letters.casingStyle",
+          "letters.textColorHex",
+          "text"
+        ]
+      },
+      {
+        "id": "KC-0445",
+        "scenario_type": "partial_casual",
+        "prompt": "nia royal blue",
+        "true_intent": "CREATE_KEYCAP_DESIGN",
+        "pred_intent": "CREATE_KEYCAP_DESIGN",
+        "gold_draft": {
+          "text": "NIA",
+          "letters": [
+            {
+              "character": "N",
+              "bodyColorHex": "#2458E9"
+            },
+            {
+              "character": "I",
+              "bodyColorHex": "#2458E9"
+            },
+            {
+              "character": "A",
+              "bodyColorHex": "#2458E9"
+            }
+          ]
+        },
+        "pred_draft": null,
+        "gold_clar": [
+          "baseColorHex",
+          "letters.casingStyle",
+          "letters.textColorHex",
+          "size"
+        ],
+        "pred_clar": [
+          "baseColorHex",
+          "letters.casingStyle",
+          "letters.textColorHex",
+          "size",
+          "text"
+        ]
+      },
+      {
+        "id": "KC-0446",
+        "scenario_type": "partial_casual",
+        "prompt": "putri wrna merah",
+        "true_intent": "CREATE_KEYCAP_DESIGN",
+        "pred_intent": "CREATE_KEYCAP_DESIGN",
+        "gold_draft": {
+          "text": "PUTRI",
+          "letters": [
+            {
+              "character": "P",
+              "bodyColorHex": "#C52C18"
+            },
+            {
+              "character": "U",
+              "bodyColorHex": "#C52C18"
+            },
+            {
+              "character": "T",
+              "bodyColorHex": "#C52C18"
+            },
+            {
+              "character": "R",
+              "bodyColorHex": "#C52C18"
+            },
+            {
+              "character": "I",
+              "bodyColorHex": "#C52C18"
+            }
+          ]
+        },
+        "pred_draft": null,
+        "gold_clar": [
+          "baseColorHex",
+          "letters.casingStyle",
+          "letters.textColorHex",
+          "size"
+        ],
+        "pred_clar": [
+          "baseColorHex",
+          "letters.casingStyle",
+          "letters.textColorHex",
+          "size",
+          "text"
+        ]
+      },
+      {
+        "id": "KC-0447",
+        "scenario_type": "partial_casual",
+        "prompt": "salsa tinta hitam",
+        "true_intent": "CREATE_KEYCAP_DESIGN",
+        "pred_intent": "CREATE_KEYCAP_DESIGN",
+        "gold_draft": {
+          "text": "SALSA",
+          "letters": [
+            {
+              "character": "S",
+              "textColorHex": "#000000"
+            },
+            {
+              "character": "A",
+              "textColorHex": "#000000"
+            },
+            {
+              "character": "L",
+              "textColorHex": "#000000"
+            },
+            {
+              "character": "S",
+              "textColorHex": "#000000"
+            },
+            {
+              "character": "A",
+              "textColorHex": "#000000"
+            }
+          ]
+        },
+        "pred_draft": null,
+        "gold_clar": [
+          "baseColorHex",
+          "letters.bodyColorHex",
+          "letters.casingStyle",
+          "size"
+        ],
+        "pred_clar": [
+          "baseColorHex",
+          "letters.bodyColorHex",
+          "letters.casingStyle",
+          "size",
+          "text"
+        ]
       }
     ]
   },
@@ -503,14 +616,14 @@
     "n_test": 69,
     "intent_accuracy": 0.971,
     "intent_macro_f1": 0.9528,
-    "slot_micro_precision": 0.9632,
-    "slot_micro_recall": 0.8051,
-    "slot_micro_f1": 0.8771,
+    "slot_micro_precision": 0.9563,
+    "slot_micro_recall": 0.8974,
+    "slot_micro_f1": 0.9259,
     "slot_per_field": {
       "text": {
         "precision": 1.0,
-        "recall": 0.6458,
-        "f1": 0.7848
+        "recall": 0.8125,
+        "f1": 0.8966
       },
       "fontName": {
         "precision": 1.0,
@@ -528,29 +641,29 @@
         "f1": 0.9455
       },
       "letters.bodyColorHex": {
-        "precision": 0.8421,
-        "recall": 0.5714,
-        "f1": 0.6809
+        "precision": 0.8333,
+        "recall": 0.7143,
+        "f1": 0.7692
       },
       "letters.textColorHex": {
-        "precision": 0.9524,
-        "recall": 0.8,
-        "f1": 0.8696
+        "precision": 0.92,
+        "recall": 0.92,
+        "f1": 0.92
       },
       "letters.casingStyle": {
         "precision": 1.0,
-        "recall": 0.85,
-        "f1": 0.9189
+        "recall": 1.0,
+        "f1": 1.0
       }
     },
-    "draft_exact_match": 0.6957,
-    "clarification_precision": 0.8644,
+    "draft_exact_match": 0.7971,
+    "clarification_precision": 0.9053,
     "clarification_recall": 0.9273,
-    "clarification_f1": 0.8947,
-    "clarification_exact_match": 0.6232,
+    "clarification_f1": 0.9162,
+    "clarification_exact_match": 0.7391,
     "schema_validity_pct": 100.0,
-    "latency_p50_ms": 8.4,
-    "latency_p95_ms": 11.9,
+    "latency_p50_ms": 4.8,
+    "latency_p95_ms": 7.8,
     "scenario_intent_acc": {
       "alphanumeric": 1.0,
       "ambiguous": 1.0,
@@ -637,134 +750,26 @@
         ]
       },
       {
-        "id": "KC-0407",
-        "scenario_type": "alphanumeric",
-        "prompt": "keycap angka 2026 warna hitam kuning, dasar kuning, font sans, ukuran besar, casing smooth",
-        "true_intent": "CREATE_KEYCAP_DESIGN",
-        "pred_intent": "CREATE_KEYCAP_DESIGN",
+        "id": "KC-0403",
+        "scenario_type": "vague_recommendation",
+        "prompt": "buat nama sinta bagusnya warna apa?",
+        "true_intent": "ASK_RECOMMENDATION",
+        "pred_intent": "ASK_RECOMMENDATION",
         "gold_draft": {
-          "text": "2026",
-          "fontName": "Sans",
-          "size": "Besar",
-          "baseColorHex": "#F6DA5A",
-          "letters": [
-            {
-              "character": "2",
-              "textColorHex": "#F6DA5A",
-              "bodyColorHex": "#000000",
-              "casingStyle": "Smooth"
-            },
-            {
-              "character": "0",
-              "textColorHex": "#F6DA5A",
-              "bodyColorHex": "#000000",
-              "casingStyle": "Smooth"
-            },
-            {
-              "character": "2",
-              "textColorHex": "#F6DA5A",
-              "bodyColorHex": "#000000",
-              "casingStyle": "Smooth"
-            },
-            {
-              "character": "6",
-              "textColorHex": "#F6DA5A",
-              "bodyColorHex": "#000000",
-              "casingStyle": "Smooth"
-            }
-          ]
+          "text": "SINTA"
         },
-        "pred_draft": {
-          "fontName": "Sans",
-          "size": "Besar",
-          "baseColorHex": "#F6DA5A"
-        },
-        "gold_clar": [],
+        "pred_draft": null,
+        "gold_clar": [
+          "baseColorHex",
+          "letters.bodyColorHex",
+          "letters.casingStyle",
+          "size"
+        ],
         "pred_clar": [
-          "text"
-        ]
-      },
-      {
-        "id": "KC-0408",
-        "scenario_type": "alphanumeric",
-        "prompt": "keycap angka 777 body merah huruf kuning, base hitam, font rounded, ukuran kecil, bubbly",
-        "true_intent": "CREATE_KEYCAP_DESIGN",
-        "pred_intent": "CREATE_KEYCAP_DESIGN",
-        "gold_draft": {
-          "text": "777",
-          "fontName": "Rounded",
-          "size": "Kecil",
-          "baseColorHex": "#000000",
-          "letters": [
-            {
-              "character": "7",
-              "textColorHex": "#F6DA5A",
-              "bodyColorHex": "#C52C18",
-              "casingStyle": "Bubbly"
-            },
-            {
-              "character": "7",
-              "textColorHex": "#F6DA5A",
-              "bodyColorHex": "#C52C18",
-              "casingStyle": "Bubbly"
-            },
-            {
-              "character": "7",
-              "textColorHex": "#F6DA5A",
-              "bodyColorHex": "#C52C18",
-              "casingStyle": "Bubbly"
-            }
-          ]
-        },
-        "pred_draft": {
-          "fontName": "Rounded",
-          "size": "Kecil",
-          "baseColorHex": "#000000"
-        },
-        "gold_clar": [],
-        "pred_clar": [
-          "text"
-        ]
-      },
-      {
-        "id": "KC-0409",
-        "scenario_type": "alphanumeric",
-        "prompt": "mau keycap tulisan NO7, warna tombol putih tulisan hitam, base hitam, font serif, kecil, smooth",
-        "true_intent": "CREATE_KEYCAP_DESIGN",
-        "pred_intent": "CREATE_KEYCAP_DESIGN",
-        "gold_draft": {
-          "text": "NO7",
-          "fontName": "Serif",
-          "size": "Kecil",
-          "baseColorHex": "#000000",
-          "letters": [
-            {
-              "character": "N",
-              "textColorHex": "#000000",
-              "bodyColorHex": "#FFFFFF",
-              "casingStyle": "Smooth"
-            },
-            {
-              "character": "O",
-              "textColorHex": "#000000",
-              "bodyColorHex": "#FFFFFF",
-              "casingStyle": "Smooth"
-            },
-            {
-              "character": "7",
-              "textColorHex": "#000000",
-              "bodyColorHex": "#FFFFFF",
-              "casingStyle": "Smooth"
-            }
-          ]
-        },
-        "pred_draft": {
-          "fontName": "Serif",
-          "size": "Kecil",
-          "baseColorHex": "#000000"
-        },
-        "gold_clar": [],
-        "pred_clar": [
+          "baseColorHex",
+          "letters.bodyColorHex",
+          "letters.casingStyle",
+          "size",
           "text"
         ]
       },
@@ -857,102 +862,6 @@
         "pred_clar": []
       },
       {
-        "id": "KC-0420",
-        "scenario_type": "minimal_text_only",
-        "prompt": "dika",
-        "true_intent": "CREATE_KEYCAP_DESIGN",
-        "pred_intent": "CREATE_KEYCAP_DESIGN",
-        "gold_draft": {
-          "text": "DIKA"
-        },
-        "pred_draft": null,
-        "gold_clar": [
-          "baseColorHex",
-          "letters.bodyColorHex",
-          "letters.casingStyle",
-          "size"
-        ],
-        "pred_clar": [
-          "baseColorHex",
-          "letters.bodyColorHex",
-          "letters.casingStyle",
-          "size",
-          "text"
-        ]
-      },
-      {
-        "id": "KC-0424",
-        "scenario_type": "minimal_text_only",
-        "prompt": "nia",
-        "true_intent": "CREATE_KEYCAP_DESIGN",
-        "pred_intent": "CREATE_KEYCAP_DESIGN",
-        "gold_draft": {
-          "text": "NIA"
-        },
-        "pred_draft": null,
-        "gold_clar": [
-          "baseColorHex",
-          "letters.bodyColorHex",
-          "letters.casingStyle",
-          "size"
-        ],
-        "pred_clar": [
-          "baseColorHex",
-          "letters.bodyColorHex",
-          "letters.casingStyle",
-          "size",
-          "text"
-        ]
-      },
-      {
-        "id": "KC-0426",
-        "scenario_type": "minimal_text_only",
-        "prompt": "raka",
-        "true_intent": "CREATE_KEYCAP_DESIGN",
-        "pred_intent": "CREATE_KEYCAP_DESIGN",
-        "gold_draft": {
-          "text": "RAKA"
-        },
-        "pred_draft": null,
-        "gold_clar": [
-          "baseColorHex",
-          "letters.bodyColorHex",
-          "letters.casingStyle",
-          "size"
-        ],
-        "pred_clar": [
-          "baseColorHex",
-          "letters.bodyColorHex",
-          "letters.casingStyle",
-          "size",
-          "text"
-        ]
-      },
-      {
-        "id": "KC-0427",
-        "scenario_type": "minimal_text_only",
-        "prompt": "tio",
-        "true_intent": "CREATE_KEYCAP_DESIGN",
-        "pred_intent": "CREATE_KEYCAP_DESIGN",
-        "gold_draft": {
-          "text": "TIO"
-        },
-        "pred_draft": null,
-        "gold_clar": [
-          "baseColorHex",
-          "letters.bodyColorHex",
-          "letters.casingStyle",
-          "size"
-        ],
-        "pred_clar": [
-          "baseColorHex",
-          "letters.bodyColorHex",
-          "letters.casingStyle",
-          "size",
-          "text"
-        ]
-      },
-      {
         "id": "KC-0434",
         "scenario_type": "over_length",
         "prompt": "order keycap nama BENEDICTUS warna hitam putih",
@@ -975,37 +884,177 @@
         ]
       },
       {
-        "id": "KC-0438",
+        "id": "KC-0439",
         "scenario_type": "partial",
-        "prompt": "keycap tulisan DARA, warna badan hijau, font sans, ukuran large",
+        "prompt": "mau keycap yg warnanya biru putih, ukuran besar",
         "true_intent": "CREATE_KEYCAP_DESIGN",
         "pred_intent": "CREATE_KEYCAP_DESIGN",
         "gold_draft": {
-          "text": "DARA",
-          "fontName": "Sans",
-          "size": "Besar",
+          "size": "Besar"
+        },
+        "pred_draft": {
+          "size": "Besar"
+        },
+        "gold_clar": [
+          "baseColorHex",
+          "letters.bodyColorHex",
+          "letters.casingStyle",
+          "text"
+        ],
+        "pred_clar": [
+          "baseColorHex",
+          "letters.casingStyle",
+          "text"
+        ]
+      },
+      {
+        "id": "KC-0440",
+        "scenario_type": "partial",
+        "prompt": "pesan keycap tulisan VINA warna putih hitam, dasar hitam",
+        "true_intent": "CREATE_KEYCAP_DESIGN",
+        "pred_intent": "CREATE_KEYCAP_DESIGN",
+        "gold_draft": {
+          "text": "VINA",
+          "baseColorHex": "#000000",
           "letters": [
             {
-              "character": "D",
-              "bodyColorHex": "#34A853"
+              "character": "V",
+              "textColorHex": "#000000",
+              "bodyColorHex": "#FFFFFF"
+            },
+            {
+              "character": "I",
+              "textColorHex": "#000000",
+              "bodyColorHex": "#FFFFFF"
+            },
+            {
+              "character": "N",
+              "textColorHex": "#000000",
+              "bodyColorHex": "#FFFFFF"
             },
             {
               "character": "A",
-              "bodyColorHex": "#34A853"
-            },
-            {
-              "character": "R",
-              "bodyColorHex": "#34A853"
-            },
-            {
-              "character": "A",
-              "bodyColorHex": "#34A853"
+              "textColorHex": "#000000",
+              "bodyColorHex": "#FFFFFF"
             }
           ]
         },
         "pred_draft": {
-          "fontName": "Sans",
-          "size": "Besar"
+          "text": "VINA",
+          "baseColorHex": "#000000",
+          "letters": [
+            {
+              "character": "V",
+              "textColorHex": "#FFFFFF",
+              "bodyColorHex": "#000000"
+            },
+            {
+              "character": "I",
+              "textColorHex": "#FFFFFF",
+              "bodyColorHex": "#000000"
+            },
+            {
+              "character": "N",
+              "textColorHex": "#FFFFFF",
+              "bodyColorHex": "#000000"
+            },
+            {
+              "character": "A",
+              "textColorHex": "#FFFFFF",
+              "bodyColorHex": "#000000"
+            }
+          ]
+        },
+        "gold_clar": [
+          "letters.casingStyle",
+          "size"
+        ],
+        "pred_clar": [
+          "letters.casingStyle",
+          "size"
+        ]
+      },
+      {
+        "id": "KC-0441",
+        "scenario_type": "partial_casual",
+        "prompt": "fajar biru dasar putih",
+        "true_intent": "CREATE_KEYCAP_DESIGN",
+        "pred_intent": "CREATE_KEYCAP_DESIGN",
+        "gold_draft": {
+          "text": "FAJAR",
+          "baseColorHex": "#FFFFFF",
+          "letters": [
+            {
+              "character": "F",
+              "bodyColorHex": "#2458E9"
+            },
+            {
+              "character": "A",
+              "bodyColorHex": "#2458E9"
+            },
+            {
+              "character": "J",
+              "bodyColorHex": "#2458E9"
+            },
+            {
+              "character": "A",
+              "bodyColorHex": "#2458E9"
+            },
+            {
+              "character": "R",
+              "bodyColorHex": "#2458E9"
+            }
+          ]
+        },
+        "pred_draft": {
+          "baseColorHex": "#FFFFFF"
+        },
+        "gold_clar": [
+          "letters.casingStyle",
+          "letters.textColorHex",
+          "size"
+        ],
+        "pred_clar": [
+          "letters.casingStyle",
+          "letters.textColorHex",
+          "size",
+          "text"
+        ]
+      },
+      {
+        "id": "KC-0442",
+        "scenario_type": "partial_casual",
+        "prompt": "ilham medium hitam",
+        "true_intent": "CREATE_KEYCAP_DESIGN",
+        "pred_intent": "CREATE_KEYCAP_DESIGN",
+        "gold_draft": {
+          "text": "ILHAM",
+          "size": "Sedang",
+          "letters": [
+            {
+              "character": "I",
+              "bodyColorHex": "#000000"
+            },
+            {
+              "character": "L",
+              "bodyColorHex": "#000000"
+            },
+            {
+              "character": "H",
+              "bodyColorHex": "#000000"
+            },
+            {
+              "character": "A",
+              "bodyColorHex": "#000000"
+            },
+            {
+              "character": "M",
+              "bodyColorHex": "#000000"
+            }
+          ]
+        },
+        "pred_draft": {
+          "size": "Sedang"
         },
         "gold_clar": [
           "baseColorHex",
@@ -1016,6 +1065,137 @@
           "baseColorHex",
           "letters.casingStyle",
           "letters.textColorHex",
+          "text"
+        ]
+      },
+      {
+        "id": "KC-0443",
+        "scenario_type": "partial_casual",
+        "prompt": "kevin small biru",
+        "true_intent": "CREATE_KEYCAP_DESIGN",
+        "pred_intent": "CREATE_KEYCAP_DESIGN",
+        "gold_draft": {
+          "text": "KEVIN",
+          "size": "Kecil",
+          "letters": [
+            {
+              "character": "K",
+              "bodyColorHex": "#2458E9"
+            },
+            {
+              "character": "E",
+              "bodyColorHex": "#2458E9"
+            },
+            {
+              "character": "V",
+              "bodyColorHex": "#2458E9"
+            },
+            {
+              "character": "I",
+              "bodyColorHex": "#2458E9"
+            },
+            {
+              "character": "N",
+              "bodyColorHex": "#2458E9"
+            }
+          ]
+        },
+        "pred_draft": {
+          "size": "Kecil"
+        },
+        "gold_clar": [
+          "baseColorHex",
+          "letters.casingStyle",
+          "letters.textColorHex"
+        ],
+        "pred_clar": [
+          "baseColorHex",
+          "letters.casingStyle",
+          "letters.textColorHex",
+          "text"
+        ]
+      },
+      {
+        "id": "KC-0445",
+        "scenario_type": "partial_casual",
+        "prompt": "nia royal blue",
+        "true_intent": "CREATE_KEYCAP_DESIGN",
+        "pred_intent": "CREATE_KEYCAP_DESIGN",
+        "gold_draft": {
+          "text": "NIA",
+          "letters": [
+            {
+              "character": "N",
+              "bodyColorHex": "#2458E9"
+            },
+            {
+              "character": "I",
+              "bodyColorHex": "#2458E9"
+            },
+            {
+              "character": "A",
+              "bodyColorHex": "#2458E9"
+            }
+          ]
+        },
+        "pred_draft": null,
+        "gold_clar": [
+          "baseColorHex",
+          "letters.casingStyle",
+          "letters.textColorHex",
+          "size"
+        ],
+        "pred_clar": [
+          "baseColorHex",
+          "letters.casingStyle",
+          "letters.textColorHex",
+          "size",
+          "text"
+        ]
+      },
+      {
+        "id": "KC-0446",
+        "scenario_type": "partial_casual",
+        "prompt": "putri wrna merah",
+        "true_intent": "CREATE_KEYCAP_DESIGN",
+        "pred_intent": "CREATE_KEYCAP_DESIGN",
+        "gold_draft": {
+          "text": "PUTRI",
+          "letters": [
+            {
+              "character": "P",
+              "bodyColorHex": "#C52C18"
+            },
+            {
+              "character": "U",
+              "bodyColorHex": "#C52C18"
+            },
+            {
+              "character": "T",
+              "bodyColorHex": "#C52C18"
+            },
+            {
+              "character": "R",
+              "bodyColorHex": "#C52C18"
+            },
+            {
+              "character": "I",
+              "bodyColorHex": "#C52C18"
+            }
+          ]
+        },
+        "pred_draft": null,
+        "gold_clar": [
+          "baseColorHex",
+          "letters.casingStyle",
+          "letters.textColorHex",
+          "size"
+        ],
+        "pred_clar": [
+          "baseColorHex",
+          "letters.casingStyle",
+          "letters.textColorHex",
+          "size",
           "text"
         ]
       }

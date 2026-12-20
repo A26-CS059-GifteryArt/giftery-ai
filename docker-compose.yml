@@ -1,0 +1,10 @@
+services:
+  giftery-ai:
+    build: .
+    container_name: giftery-ai
+    restart: unless-stopped
+    env_file:
+      - .env
+    ports:
+      - "127.0.0.1:8000:7860"
+    mem_limit: 512m
